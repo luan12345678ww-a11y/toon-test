@@ -208,6 +208,8 @@ def build_chapter_audio(
                 any_ok = False
                 for ti, turn in enumerate(dialogue):
                     t_wav = tmp / f"{sc['id']}_t{ti:02d}.wav"
+                    t_side = str(turn.get("side") or "narrator")
+                    t_role = str(turn.get("role") or ("host" if t_side == "narrator" else "")).strip() or None
                     t_voice = str(turn.get("voice") or voice_name)
                     t_style = str(turn.get("style") or sc.get("voice_style", "urgent_tense"))
                     t_text = str(turn.get("text") or "").strip()
@@ -219,6 +221,7 @@ def build_chapter_audio(
                         gemini_pool,
                         voice_name=t_voice,
                         voice_style=t_style,
+                        role=t_role,
                         tts_models=models,
                     )
                     if t_ok:
@@ -252,6 +255,7 @@ def build_chapter_audio(
                     gemini_pool,
                     voice_name=voice_name,
                     voice_style=sc.get("voice_style", "chilling_slow"),
+                    role="host",
                     tts_models=models,
                 )
                 if not ok:
