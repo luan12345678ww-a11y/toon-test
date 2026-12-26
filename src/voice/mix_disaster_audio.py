@@ -94,6 +94,58 @@ def _gen_bgm_segment(dur: float, mood: str) -> list[float]:
     return out
 
 
+def _gen_tick(amp: float = 0.24) -> list[float]:
+    n = int(0.08 * SR)
+    return [math.sin(2 * math.pi * 1650.0 * (i / SR)) * math.exp(-(i / SR) * 65.0) * amp for i in range(n)]
+
+
+def _gen_pop(amp: float = 0.26) -> list[float]:
+    n = int(0.11 * SR)
+    out = [0.0] * n
+    for i in range(n):
+        t = i / SR
+        f = 420.0 + 380.0 * math.exp(-t * 28.0)
+        out[i] = math.sin(2 * math.pi * f * t) * math.exp(-t * 36.0) * amp
+    return out
+
+
+def _gen_whoosh(dur: float = 0.42, amp: float = 0.22) -> list[float]:
+    rng = random.Random(709)
+    n = int(dur * SR)
+    out = [0.0] * n
+    y = 0.0
+    for i in range(n):
+        u = i / max(1, n - 1)
+        y += (0.04 + 0.22 * math.sin(u * math.pi)) * (rng.uniform(-1.0, 1.0) - y)
+        env = math.sin(u * math.pi) ** 1.6
+        out[i] = y * env * amp
+    return out
+
+
+def _gen_riser(dur: float = 2.2, amp: float = 0.20) -> list[float]:
+    n = int(dur * SR)
+    out = [0.0] * n
+    phase = 0.0
+    for i in range(n):
+        u = i / max(1, n - 1)
+        freq = 110.0 + 520.0 * (u ** 2.2)
+        phase += 2 * math.pi * freq / SR
+        out[i] = math.sin(phase) * (u ** 1.8) * amp
+    return out
+
+
+def _gen_bass_drop(dur: float = 0.85, amp: float = 0.42) -> list[float]:
+    n = int(dur * SR)
+    out = [0.0] * n
+    phase = 0.0
+    for i in range(n):
+        t = i / SR
+        freq = 125.0 * math.exp(-t * 3.8) + 36.0
+        phase += 2 * math.pi * freq / SR
+        out[i] = math.sin(phase) * math.exp(-t * 4.2) * amp
+    return out
+
+
 def _gen_heartbeat(dur: float, bpm: float = 74.0, amp: float = 0.26) -> list[float]:
     n = int(dur * SR)
     out = [0.0] * n
@@ -233,14 +285,16 @@ def build_chapter_audio(
                         t_pcm = [0.0] * int(t_dur * SR)
                     turn_timings.append({
                         "speaker": str(turn.get("speaker") or "Narrator"),
-                        "side": str(turn.get("side") or "narrator"),
+                        "side": t_side,
+                        "role": t_role or "custom",
+                        "emotion": str(turn.get("emotion") or "explain"),
                         "text": t_text,
-                        "start_rel": round(turn_cursor + 0.15, 3),
-                        "end_rel": round(turn_cursor + 0.15 + t_dur, 3),
+                        "start_rel": round(turn_cursor + 0.12, 3),
+                        "end_rel": round(turn_cursor + 0.12 + t_dur, 3),
                     })
                     turn_pcms.append(t_pcm)
-                    turn_pcms.append([0.0] * int(0.18 * SR))
-                    turn_cursor += t_dur + 0.18
+                    turn_pcms.append([0.0] * int(0.14 * SR))
+                    turn_cursor += t_dur + 0.14
                 if not any_ok and gemini_pool.total > 0:
                     tts_fail_count += 1
                     if tts_fail_count > max(1, len(chapter["scenes"]) // 2):
@@ -287,7 +341,8 @@ def build_chapter_audio(
                 else:
                     sc_copy["has_real_recording"] = False
 
-            dur = round(max(float(sc["duration"]), voice_dur + 0.65 + extra_real_dur), 3)
+            # Audio-First: tính chính xác duration từ voice_dur thật (không chèn khoảng trống dài gây mất thoại)
+            dur = round(max(4.0, voice_dur + 0.45 + extra_real_dur), 3)
             sc_copy["start"] = round(cursor, 3)
             sc_copy["dur"] = dur
             prepared_scenes.append(sc_copy)
@@ -302,15 +357,17 @@ def build_chapter_audio(
         real_rec_track = [0.0] * total_samples
         bgm_track = [0.0] * total_samples
         sfx_track = [0.0] * total_samples
-        # Đánh dấu các khoảng thời gian đang phát băng ghi âm thật (để ducking BGM -20dB và ngắt giọng dẫn)
         duck_mask = [False] * total_samples
+        bgm_cut_mask = [False] * total_samples
         silence_mask = [False] * total_samples
 
         for idx, sc in enumerate(prepared_scenes):
             st = sc["start"]
             dur = sc["dur"]
-            add_buf(voice_track, st + 0.15, scene_voice_pcms[idx], 1.0)
+            add_buf(voice_track, st + 0.12, scene_voice_pcms[idx], 1.0)
             add_buf(bgm_track, st, _gen_bgm_segment(dur, sc.get("mood", "eerie")), 1.0)
+            # Tiếng tick nhẹ mỗi khi sang cảnh mới khớp HUD chớp sáng
+            add_buf(sfx_track, st + 0.02, _gen_tick(0.20), 1.0)
 
             for sfx_name in sc.get("sfx", []):
                 if sfx_name == "heartbeat":
@@ -323,14 +380,35 @@ def build_chapter_audio(
                     add_buf(sfx_track, st, _gen_clock_tick(dur), 1.0)
                 elif sfx_name == "hull_creak":
                     add_buf(sfx_track, st, _gen_hull_creak(dur), 1.0)
-                elif sfx_name == "sonar_ping":
+                elif sfx_name in ("sonar_ping", "radar_ping"):
                     add_buf(sfx_track, st, _gen_sonar_ping(dur), 1.0)
+                elif sfx_name == "tick":
+                    add_buf(sfx_track, st + 0.05, _gen_tick(), 1.0)
+                elif sfx_name in ("pop", "click"):
+                    add_buf(sfx_track, st + min(1.2, dur * 0.25), _gen_pop(), 1.0)
+                elif sfx_name == "whoosh":
+                    add_buf(sfx_track, st + 0.08, _gen_whoosh(), 1.0)
+                elif sfx_name == "riser":
+                    r_dur = min(2.4, max(0.8, dur * 0.35))
+                    add_buf(sfx_track, st + max(0.2, dur - r_dur - 1.4), _gen_riser(r_dur), 1.0)
+                elif sfx_name in ("bass_drop", "thud"):
+                    add_buf(sfx_track, st + max(0.4, dur - 1.6), _gen_bass_drop(), 1.0)
                 elif sfx_name == "sudden_silence":
-                    # Khoảng lặng đột ngột 1.2s ở gần cuối cảnh
                     s0 = int((st + max(0.5, dur - 1.5)) * SR)
                     s1 = min(total_samples, int((st + max(0.5, dur - 0.3)) * SR))
                     for k in range(s0, s1):
                         silence_mask[k] = True
+
+            # Cắt phụt BGM 1.5-2.0s + Bass Drop trước câu chốt (yêu cầu mục 3)
+            bgm_drop_cfg = sc.get("bgm_drop") or {}
+            if isinstance(bgm_drop_cfg, dict) and bgm_drop_cfg.get("enabled"):
+                cut_sec = max(1.5, min(2.0, float(bgm_drop_cfg.get("silence_sec", 1.8))))
+                cut_start = st + max(0.4, dur - cut_sec - 0.25)
+                c0 = max(0, int(cut_start * SR))
+                c1 = min(total_samples, int((cut_start + cut_sec) * SR))
+                for k in range(c0, c1):
+                    bgm_cut_mask[k] = True
+                add_buf(sfx_track, cut_start + 0.05, _gen_bass_drop(), 1.0)
 
             real_entry = scene_real_audio_pcms[idx]
             if real_entry is not None:
@@ -366,12 +444,13 @@ def build_chapter_audio(
             elif silence_gain > target_sil:
                 silence_gain = max(0.0, silence_gain - ramp_step)
 
-            # Ducking BGM mượt khi có giọng nói (tối đa giảm còn 0.52)
-            speech_bgm_gain = 1.0 - 0.48 * min(1.0, voice_env * 12.0)
-            # Khi duck_gain = 1 (băng ghi âm thật): ngắt giọng dẫn (0.0), hạ BGM xuống -20dB (0.10)
-            v_gain = 0.95 * (1.0 - duck_gain)
+            # Ducking BGM tự động (-18dB đến -22dB -> hệ số 0.10..0.14 khi có giọng nói) + cắt phụt BGM khi bgm_cut_mask
+            speech_bgm_gain = 1.0 - 0.86 * min(1.0, voice_env * 14.0)
+            if bgm_cut_mask[i]:
+                speech_bgm_gain = 0.0
+            v_gain = 0.96 * (1.0 - duck_gain)
             b_gain = speech_bgm_gain * (1.0 - duck_gain) + 0.10 * duck_gain
-            s_gain = 0.72 * (1.0 - duck_gain) + 0.25 * duck_gain
+            s_gain = 0.30 * (1.0 - duck_gain) + 0.18 * duck_gain
             sample = v * v_gain + real_rec_track[i] * (0.96 * duck_gain) + bgm_track[i] * b_gain + sfx_track[i] * s_gain
             mixed[i] = sample * silence_gain
 

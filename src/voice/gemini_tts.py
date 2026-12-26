@@ -30,37 +30,28 @@ from src.common.gemini_keys import (  # noqa: E402
 )
 
 VOICE_STYLE_PREFIX: dict[str, str] = {
-    "chilling_slow": "Read aloud in Vietnamese with a lively, energetic, fast-paced, expressive viral YouTube storyteller voice full of excitement and punchy emphasis: ",
-    "urgent_tense": "Read aloud in Vietnamese with a high-energy, thrilling, fast-paced, dramatic YouTube storyteller voice with strong emotional punch: ",
-    "somber_calm": "Read aloud in Vietnamese with an engaging, warm, expressive, upbeat Vietnamese storyteller voice: ",
+    "chilling_slow": "Đọc tiếng Việt truyền cảm, cuốn hút, nhấn nhá rõ ràng: ",
+    "urgent_tense": "Đọc tiếng Việt dứt khoát, kịch tính, nhịp độ dồn dập: ",
+    "somber_calm": "Đọc tiếng Việt trầm ấm, lắng đọng, rõ chữ: ",
 }
 
-# Bảng khóa cứng vai giọng đọc chuẩn (host khóa cứng Charon; 2 vai vùng miền banca_nam & banca_bac)
+# Bảng khóa cứng vai giọng đọc chuẩn (không dùng chỉ đạo tiếng Anh để tránh đọc rác tiếng Anh)
 VOICE_ROLES: dict[str, dict[str, str]] = {
     "host": {
         "voice": "Charon",
-        "prompt": (
-            "Read aloud in clear standard Vietnamese as an authoritative, engaging documentary host "
-            "(giọng nam trầm ấm, dứt khoát, truyền cảm, nhịp độ cuốn hút): "
-        ),
+        "prompt": "Giọng nam dẫn chương trình tài liệu trầm, đĩnh đạc, rõ chữ, dứt khoát",
         "edge_voice": "vi-VN-NamMinhNeural",
         "edge_rate": "+10%",
     },
     "banca_nam": {
         "voice": "Aoede",
-        "prompt": (
-            "Read aloud in natural Southern Vietnamese (giọng miền Nam ấm áp, gần gũi, đời thường, "
-            "nhấn nhá tự nhiên, biểu cảm rõ ràng): "
-        ),
+        "prompt": "Giọng nữ miền Nam nhanh, lanh lảnh kiểu bà bán cá, biểu cảm tự nhiên, nhấn nhá sống động",
         "edge_voice": "vi-VN-HoaiMyNeural",
-        "edge_rate": "+10%",
+        "edge_rate": "+16%",
     },
     "banca_bac": {
         "voice": "Kore",
-        "prompt": (
-            "Read aloud in natural Northern Vietnamese (giọng miền Bắc chuẩn Hà Nội, sắc nét, "
-            "biểu cảm, dứt khoát, tự nhiên): "
-        ),
+        "prompt": "Giọng nữ miền Bắc sắc sảo, nhấn nhá rõ ràng, dứt khoát, giàu cảm xúc",
         "edge_voice": "vi-VN-HoaiMyNeural",
         "edge_rate": "+12%",
     },
@@ -123,6 +114,31 @@ def _pcm16_to_wav(pcm_bytes: bytes, out_wav: Path, sample_rate: int = 24000) -> 
         wf.setsampwidth(2)
         wf.setframerate(sample_rate)
         wf.writeframes(pcm_bytes)
+
+
+def trim_silence_wav(wav_path: Path, max_silence_sec: float = 0.3) -> None:
+    """Cắt bỏ khoảng lặng thừa > 0.3s ở đầu, giữa và đuôi file WAV (xóa luôn đuôi nhiễu/rác cuối clip)."""
+    if not wav_path.is_file() or wav_path.stat().st_size < 1000:
+        return
+    tmp_out = wav_path.with_suffix(".trimmed.wav")
+    try:
+        af = (
+            f"silenceremove=start_periods=1:start_silence=0.08:start_threshold=-40dB,"
+            f"areverse,"
+            f"silenceremove=start_periods=1:start_silence=0.10:start_threshold=-40dB,"
+            f"areverse,"
+            f"silenceremove=stop_periods=-1:stop_duration={max_silence_sec:.2f}:stop_threshold=-40dB"
+        )
+        subprocess.check_call([
+            "ffmpeg", "-y", "-v", "error", "-i", str(wav_path),
+            "-af", af, "-ac", "1", "-ar", "24000", "-f", "wav", str(tmp_out),
+        ])
+        if tmp_out.is_file() and tmp_out.stat().st_size > 1000:
+            shutil.move(str(tmp_out), str(wav_path))
+        else:
+            tmp_out.unlink(missing_ok=True)
+    except Exception:
+        tmp_out.unlink(missing_ok=True)
 
 
 def _decode_inline_audio(inline_data: dict, out_wav: Path) -> bool:
@@ -220,42 +236,39 @@ def synthesize_gemini_tts(
         key_dead = False
         for model in flash_first:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-            # Thử với chỉ dẫn phong cách chuẩn Gemini TTS trước; nếu 500 thì thử lại với lời thoại thuần
-            for variant_label, prompt_text in (("styled", f"{prefix}{clean_text}"), ("plain", clean_text)):
-                payload = {
-                    "contents": [{"parts": [{"text": prompt_text}]}],
-                    "generationConfig": speech_cfg,
-                }
-                code, data = http_json(url, payload=payload, timeout=60)
-                if code == 200 and isinstance(data, dict):
-                    try:
-                        parts = data["candidates"][0]["content"]["parts"]
-                        for part in parts:
-                            if "inlineData" in part and _decode_inline_audio(part["inlineData"], out_wav):
-                                shutil.copy2(out_wav, cached_wav)
-                                print(f"[GeminiTTS] OK ({variant_label}) qua key #{idx + 1} ({model}, voice={voice})")
-                                return True
-                        print(f"[GeminiTTS] Key #{idx + 1} ({model}) HTTP 200 nhưng không có inlineData audio.")
-                    except Exception as e:
-                        print(f"[GeminiTTS] Key #{idx + 1} ({model}) lỗi giải mã audio: {_sanitize_error(str(e))}")
-                    break
+            # Chỉ gửi lời thoại tiếng Việt thuần để tránh Gemini đọc nhầm chỉ dẫn tiếng Anh thành tiếng rác
+            payload = {
+                "contents": [{"parts": [{"text": clean_text}]}],
+                "generationConfig": speech_cfg,
+            }
+            code, data = http_json(url, payload=payload, timeout=60)
+            if code == 200 and isinstance(data, dict):
+                try:
+                    parts = data["candidates"][0]["content"]["parts"]
+                    for part in parts:
+                        if "inlineData" in part and _decode_inline_audio(part["inlineData"], out_wav):
+                            trim_silence_wav(out_wav, max_silence_sec=0.3)
+                            shutil.copy2(out_wav, cached_wav)
+                            print(f"[GeminiTTS] OK ({resolved_role}:{voice}) qua key #{idx + 1} ({model})")
+                            return True
+                    print(f"[GeminiTTS] Key #{idx + 1} ({model}) HTTP 200 nhưng không có inlineData audio.")
+                except Exception as e:
+                    print(f"[GeminiTTS] Key #{idx + 1} ({model}) lỗi giải mã audio: {_sanitize_error(str(e))}")
+                break
 
-                print(f"[GeminiTTS] Key #{idx + 1} ({model}, {variant_label}) HTTP {code}: {_sanitize_error(str(data))}")
-                if code in (401, 403):
-                    pool.mark_dead(idx, f"HTTP {code}")
-                    key_dead = True
-                    break
-                if code == 429:
-                    # Chỉ cooldown key khi flash-tts bị 429; tối đa 3 lần 429 rồi dừng & chuyển fallback edge-tts (Phần A.6)
-                    if "flash" in model:
-                        rl_429_count += 1
-                        pool.mark_rate_limited(idx, 20.0)
-                        if rl_429_count >= 3:
-                            print(f"[GeminiTTS] Dừng Gemini sau 3 lần lỗi 429 trên {model} -> chuyển fallback edge-tts.")
-                            return _fallback_edge_tts(clean_text, out_wav, cached_wav, voice, resolved_role)
-                    break
-                if code == 500 and variant_label == "styled":
-                    continue
+            print(f"[GeminiTTS] Key #{idx + 1} ({model}) HTTP {code}: {_sanitize_error(str(data))}")
+            if code in (401, 403):
+                pool.mark_dead(idx, f"HTTP {code}")
+                key_dead = True
+                break
+            if code == 429:
+                # Chỉ cooldown key khi flash-tts bị 429; tối đa 3 lần 429 rồi dừng & chuyển fallback edge-tts (Phần A.6)
+                if "flash" in model:
+                    rl_429_count += 1
+                    pool.mark_rate_limited(idx, 20.0)
+                    if rl_429_count >= 3:
+                        print(f"[GeminiTTS] Dừng Gemini sau 3 lần lỗi 429 trên {model} -> chuyển fallback edge-tts.")
+                        return _fallback_edge_tts(clean_text, out_wav, cached_wav, voice, resolved_role)
                 break
             if key_dead:
                 break
@@ -297,6 +310,7 @@ def _fallback_edge_tts(
             ])
             tmp_mp3.unlink(missing_ok=True)
             if out_wav.is_file() and out_wav.stat().st_size > 1000:
+                trim_silence_wav(out_wav, max_silence_sec=0.3)
                 shutil.copy2(out_wav, cached_wav)
                 print(f"[EdgeTTS-Fallback] OK ({edge_voice}, rate={rate}) -> {out_wav.name}")
                 return True

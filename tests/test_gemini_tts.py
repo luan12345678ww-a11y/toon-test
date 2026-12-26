@@ -32,21 +32,30 @@ def test_host_role_is_hard_locked_to_charon() -> None:
     voice, prefix, role = resolve_voice_profile(role="host", voice_name="Fenrir", voice_style="urgent_tense")
     assert voice == "Charon"
     assert role == "host"
-    assert "Vietnamese" in prefix
+    assert "Giọng nam" in prefix
 
 
 def test_banca_nam_uses_aoede_and_southern_prompt() -> None:
     voice, prefix, role = resolve_voice_profile(role="banca_nam", voice_name="Puck", voice_style="urgent_tense")
     assert voice == "Aoede"
     assert role == "banca_nam"
-    assert "Southern" in prefix or "miền Nam" in prefix
+    assert "miền Nam" in prefix or "bán cá" in prefix
+    assert "Read aloud" not in prefix, "Must not mix English 'Read aloud' instructions that Gemini TTS reads verbatim"
 
 
 def test_banca_bac_uses_kore_and_northern_prompt() -> None:
     voice, prefix, role = resolve_voice_profile(role="banca_bac", voice_name="Puck", voice_style="urgent_tense")
     assert voice == "Kore"
     assert role == "banca_bac"
-    assert "Northern" in prefix or "miền Bắc" in prefix
+    assert "miền Bắc" in prefix
+    assert "Read aloud" not in prefix, "Must not mix English 'Read aloud' instructions that Gemini TTS reads verbatim"
+
+
+def test_host_role_is_hard_locked_to_charon_no_english_leak() -> None:
+    voice, prefix, role = resolve_voice_profile(role="host", voice_name="Fenrir", voice_style="urgent_tense")
+    assert voice == "Charon"
+    assert role == "host"
+    assert "Read aloud" not in prefix
 
 
 def test_role_alias_passed_via_voice_name_also_resolves() -> None:
