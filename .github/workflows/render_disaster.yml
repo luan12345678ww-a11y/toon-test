@@ -58,9 +58,11 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           pip install --quiet yt-dlp pytest edge-tts
 
-      - name: Validate episode schema (if using static JSON)
+      - name: Validate episode schema & TTS role unit tests
         if: ${{ inputs.topic == '' }}
-        run: python3 tests/test_scene_schema.py "${{ inputs.episode_file || 'data/episode_titan_1min.json' }}"
+        run: |
+          python3 tests/test_gemini_tts.py
+          python3 tests/test_scene_schema.py "${{ inputs.episode_file || 'data/episode_ducks_1992_60s.json' }}"
 
       - name: Restore TTS & Background cache
         uses: actions/cache@v4

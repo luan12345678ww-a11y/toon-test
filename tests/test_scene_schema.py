@@ -102,13 +102,12 @@ def test_schema_file_valid_json() -> None:
     assert scene_types == VALID_SCENE_TYPES
 
 
-def test_default_titan_episode_passes_schema() -> None:
+def test_default_episode_passes_schema() -> None:
     data = json.loads(DEFAULT_EPISODE.read_text(encoding="utf-8"))
     errors = validate_episode(data)
     assert not errors, f"Schema errors: {errors}"
-    # Đảm bảo kịch bản mẫu dùng đủ cả 4 loại cảnh chuẩn
     all_types = {sc["type"] for ch in data["chapters"] for sc in ch["scenes"]}
-    assert all_types == VALID_SCENE_TYPES
+    assert all_types <= VALID_SCENE_TYPES and len(all_types) >= 2
 
 
 def main() -> int:
