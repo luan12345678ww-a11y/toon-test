@@ -1,9 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Img, OffthreadVideo, staticFile, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, Img, OffthreadVideo, staticFile, useVideoConfig } from "remotion";
 import type { DisasterScene } from "./types";
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const easeOutCubic = Easing.bezier(0.22, 1, 0.36, 1);
 
 /**
  * Cảnh tư liệu thật (video/ảnh) + Ken Burns zoom/lia chậm + film grain + vignette + Lower Third.
@@ -17,9 +18,10 @@ export const ArchivalScene: React.FC<{ scene: DisasterScene; u: number; t: numbe
 
   const zStart = cfg?.ken_burns_zoom_start ?? 1.02;
   const zEnd = cfg?.ken_burns_zoom_end ?? 1.13;
-  const scale = lerp(zStart, zEnd, clamp(u));
-  const panX = lerp(-14, 14, clamp(u));
-  const panY = lerp(-6, 6, clamp(u));
+  const eased = easeOutCubic(clamp(u));
+  const scale = lerp(zStart, zEnd, eased);
+  const panX = lerp(-14, 14, eased);
+  const panY = lerp(-6, 6, eased);
 
   // Hạt film grain chuyển động nhẹ theo frame
   const grainOffsetX = ((Math.floor(t * 24) * 37) % 100) - 50;

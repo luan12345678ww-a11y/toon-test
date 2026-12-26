@@ -4,13 +4,6 @@ export type MoodType = "eerie" | "tense" | "somber";
 export interface HudConfig {
   clock?: string;
   location?: string;
-  oxygen_pct_start?: number;
-  oxygen_pct_end?: number;
-  depth_m_start?: number;
-  depth_m_end?: number;
-  pressure_atm_start?: number;
-  pressure_atm_end?: number;
-  temp_c?: number;
   warning_text?: string;
 }
 
@@ -19,10 +12,21 @@ export interface MapPoint {
   sub?: string;
   lat: number;
   lon: number;
+  lon_unwrapped?: number;
+  color?: string;
+}
+
+export interface MapBounds {
+  lon_min: number;
+  lon_max: number;
+  lat_min: number;
+  lat_max: number;
 }
 
 export interface MapConfig {
-  bounds: { lon_min: number; lon_max: number; lat_min: number; lat_max: number };
+  bounds: MapBounds;
+  padded_bounds?: MapBounds;
+  antimeridian_wrapped?: boolean;
   points: MapPoint[];
   zoom_start?: number;
   zoom_end?: number;
@@ -30,13 +34,6 @@ export interface MapConfig {
   image_width?: number;
   image_height?: number;
   sat_source?: string;
-}
-
-export interface Pov3DConfig {
-  environment?: "submersible_cabin" | "dark_tunnel" | "cockpit_night";
-  flashlight_intensity?: number;
-  breath_shake?: number;
-  tilt_deg?: number;
 }
 
 export interface ArchivalConfig {
@@ -63,6 +60,36 @@ export interface ArchivalAsset {
   source_credit?: string;
 }
 
+export interface DialogueTiming {
+  speaker: string;
+  side: "left" | "right" | "narrator";
+  role?: string;
+  emotion?: string;
+  text: string;
+  start_rel: number;
+  end_rel: number;
+}
+
+export interface StatPopupConfig {
+  label: string;
+  value: number;
+  unit?: string;
+}
+
+export interface BgmDropConfig {
+  enabled: boolean;
+  silence_sec?: number;
+  hit_sfx?: string;
+}
+
+export interface CastMember {
+  id: string;
+  name: string;
+  side: "left" | "right";
+  role?: string;
+  appearance?: string;
+}
+
 export interface DisasterScene {
   id: string;
   type: SceneType;
@@ -74,8 +101,13 @@ export interface DisasterScene {
   voice_style: string;
   sfx?: string[];
   hud?: HudConfig;
+  bg_image_public_path?: string;
+  dialogue_timings?: DialogueTiming[];
+  keyword_highlights?: string[];
+  stat_popup?: StatPopupConfig;
+  transition_out?: "whip_pan" | "paper_flip" | "slide_up" | "map_zoom" | "match_cut" | "fade";
+  bgm_drop?: BgmDropConfig;
   map_config?: MapConfig;
-  pov_3d_config?: Pov3DConfig;
   archival_config?: ArchivalConfig;
   waveform_config?: WaveformConfig;
   archival_asset?: ArchivalAsset;
@@ -94,11 +126,13 @@ export interface DisasterChapter {
 export interface DisasterEpisode {
   episode_id: string;
   episode_title: string;
-  mode: "test_1min" | "prod_8_12min";
+  mode: "test_1min" | "prod_8_12min" | "disaster_pov_documentary";
   fps: number;
   width: number;
   height: number;
   total_dur: number;
+  cast?: CastMember[];
+  character_sprites?: Record<string, Record<string, string>>;
   chapters: DisasterChapter[];
 }
 

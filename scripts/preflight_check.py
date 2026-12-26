@@ -63,6 +63,7 @@ def check_prepared_assets() -> list[str]:
     if not master_audio.is_file() or master_audio.stat().st_size < 1024:
         errors.append("Thiếu hoặc rỗng: out/master_audio.mp3")
 
+    seen_bgs: dict[str, str] = {}
     for ch in ep.get("chapters", []):
         ap = ch.get("audio_public_path", "")
         if not ap or not (PUBLIC_DIR / ap).is_file() or (PUBLIC_DIR / ap).stat().st_size < 1024:
@@ -74,8 +75,18 @@ def check_prepared_assets() -> list[str]:
                     errors.append(f"Thiếu ảnh bản đồ cảnh {sc.get('id')}: public/{img_rel}")
             else:
                 bg_rel = sc.get("bg_image_public_path", "")
-                if bg_rel and (not (PUBLIC_DIR / bg_rel).is_file() or (PUBLIC_DIR / bg_rel).stat().st_size < 1024):
+                if not bg_rel or not (PUBLIC_DIR / bg_rel).is_file() or (PUBLIC_DIR / bg_rel).stat().st_size < 1024:
                     errors.append(f"Thiếu ảnh nền cảnh {sc.get('id')}: public/{bg_rel}")
+                elif bg_rel in seen_bgs:
+                    errors.append(f"Trùng ảnh nền '{bg_rel}' giữa cảnh {seen_bgs[bg_rel]} và {sc.get('id')}")
+                else:
+                    seen_bgs[bg_rel] = str(sc.get("id"))
+
+    for cid, emos in (ep.get("character_sprites") or {}).items():
+        if isinstance(emos, dict):
+            for emo, rel in emos.items():
+                if not rel or not (PUBLIC_DIR / rel).is_file() or (PUBLIC_DIR / rel).stat().st_size < 1024:
+                    errors.append(f"Thiếu sprite nhân vật {cid}/{emo}: public/{rel}")
     return errors
 
 
