@@ -1,0 +1,376 @@
+name: Render Disaster POV Documentary (20-Way Parallel Scenes Matrix)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Nhập chủ đề tự do (AI tự viết kịch bản & dựng video; để trống để dùng episode_file)"
+        required: false
+        default: ""
+        type: string
+      duration_min:
+        description: "Thời lượng mục tiêu (phút) khi nhập topic"
+        required: false
+        default: "2"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "6"
+          - "8"
+      episode_file:
+        description: "File JSON sẵn có (dùng khi topic để trống)"
+        required: false
+        default: "data/episode_ducks_1992_60s.json"
+        type: string
+      quality:
+        description: "Chất lượng render"
+        required: true
+        default: "720p_test"
+        type: choice
+        options:
+          - 720p_test
+          - 1080p_prod
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      scenes: ${{ steps.prep.outputs.scenes }}
+      width: ${{ steps.prep.outputs.width }}
+      height: ${{ steps.prep.outputs.height }}
+      episode_id: ${{ steps.prep.outputs.episode_id }}
+      episode_title: ${{ steps.prep.outputs.episode_title }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg, fonts & yt-dlp
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install --quiet yt-dlp pytest edge-tts
+
+      - name: Validate episode schema (if using static JSON)
+        if: ${{ inputs.topic == '' }}
+        run: python3 tests/test_scene_schema.py "${{ inputs.episode_file || 'data/episode_titan_1min.json' }}"
+
+      - name: Restore TTS & Background cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            cache/tts
+            cache/bg
+          key: media-cache-v1-${{ hashFiles('data/*.json') }}
+          restore-keys: |
+            media-cache-v1-
+
+      - name: Prepare script (Topic/JSON + Gemini + Groq), ESRI Satellite, Archival & Gemini TTS 3-layer Audio
+        id: prep
+        env:
+          INPUT_TOPIC: ${{ inputs.topic }}
+          INPUT_DURATION: ${{ inputs.duration_min || '2' }}
+          INPUT_EPISODE: ${{ inputs.episode_file || 'data/episode_ducks_1992_60s.json' }}
+          INPUT_QUALITY: ${{ inputs.quality || '720p_test' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 }}
+        run: |
+          python3 scripts/preflight_check.py --skip-ts
+          python3 src/writer/prepare_disaster_episode.py \
+            --topic "$INPUT_TOPIC" \
+            --duration-min "$INPUT_DURATION" \
+            --episode "$INPUT_EPISODE" \
+            --quality "$INPUT_QUALITY"
+          python3 scripts/preflight_check.py --skip-ts --check-prepared
+          python3 - <<'PY'
+          import json, os
+          ep = json.load(open("src/video/src/disaster/episode_prepared.json", encoding="utf-8"))
+          scenes = json.load(open("out/scenes_matrix.json", encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"scenes={json.dumps(scenes, ensure_ascii=False)}\n")
+              f.write(f"width={ep['width']}\n")
+              f.write(f"height={ep['height']}\n")
+              f.write(f"episode_id={ep['episode_id']}\n")
+              safe_title = str(ep.get('episode_title', ep['episode_id'])).replace("\n", " ").strip()
+              f.write(f"episode_title={safe_title}\n")
+          PY
+
+      - name: Upload prepared bundle for 20-way parallel scene runners
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepared-bundle
+          path: |
+            src/video/src/disaster/episode_prepared.json
+            src/video/public/audio/
+            src/video/public/maps/
+            src/video/public/scenes/
+            src/video/public/archival/
+            out/scenes_matrix.json
+            out/master_audio.mp3
+          retention-days: 1
+
+  render_scenes:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        scene: ${{ fromJson(needs.prepare.outputs.scenes) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download prepared bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared-bundle
+
+      - name: Install FFmpeg & fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "src/video/package-lock.json"
+
+      - name: Install Remotion dependencies
+        working-directory: src/video
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Preflight (Python + TypeScript + Assets) on scene 0
+        if: ${{ matrix.scene.index == 0 }}
+        run: python3 scripts/preflight_check.py --check-prepared
+
+      - name: Ladder Step 1 (1 PNG still check on scene 0)
+        if: ${{ matrix.scene.index == 0 }}
+        working-directory: src/video
+        run: |
+          npx remotion still src/index.ts DisasterDoc ../../out/ladder_frame0.png \
+            --props="{\"chapterIndex\":0}" --frame=15 --image-format=png --gl=swangle
+          test -s ../../out/ladder_frame0.png
+          ls -lh ../../out/ladder_frame0.png
+
+      - name: Render scene ${{ matrix.scene.index }} (${{ matrix.scene.id }})
+        working-directory: src/video
+        run: |
+          START_TS=$(date +%s)
+          mkdir -p ../../out/scenes
+          IDX=$(printf "%03d" "${{ matrix.scene.index }}")
+          npx remotion render src/index.ts DisasterDoc "../../out/scenes/scene_${IDX}.mp4" \
+            --props="{\"chapterIndex\":${{ matrix.scene.chapterIndex }}}" \
+            --frames="${{ matrix.scene.startFrame }}-${{ matrix.scene.endFrame }}" \
+            --muted --codec=h264 --crf=24 --gl=swangle
+          END_TS=$(date +%s)
+          echo "SCENE_${IDX}_RENDER_SEC=$((END_TS - START_TS))"
+          ls -lh "../../out/scenes/scene_${IDX}.mp4"
+
+      - name: Upload rendered scene
+        uses: actions/upload-artifact@v4
+        with:
+          name: scene-${{ matrix.scene.index }}
+          path: out/scenes/scene_*.mp4
+          retention-days: 1
+
+  merge_and_qc:
+    needs: [prepare, render_scenes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Download prepared bundle (master_audio.mp3)
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared-bundle
+
+      - name: Download all rendered scenes
+        uses: actions/download-artifact@v4
+        with:
+          pattern: scene-*
+          path: out/scenes
+          merge-multiple: true
+
+      - name: Concatenate 20 scenes + mux seamless master_audio.mp3
+        run: |
+          mkdir -p out/final
+          find out/scenes -type f -name 'scene_*.mp4' | sort | while read -r f; do
+            echo "file '$PWD/$f'"
+          done > out/concat.txt
+          cat out/concat.txt
+          test -s out/concat.txt
+          ffmpeg -y -hide_banner -loglevel error \
+            -f concat -safe 0 -i out/concat.txt \
+            -i out/master_audio.mp3 \
+            -map 0:v:0 -map 1:a:0 \
+            -c:v copy -c:a aac -b:a 128k -shortest -movflags +faststart \
+            "out/final/${{ needs.prepare.outputs.episode_id }}.mp4"
+          ls -lh "out/final/${{ needs.prepare.outputs.episode_id }}.mp4"
+
+      - name: Automated QC (resolution, audio volume, black/freeze frames)
+        run: |
+          python3 src/qc/check_video_qc.py \
+            "out/final/${{ needs.prepare.outputs.episode_id }}.mp4" \
+            --width "${{ needs.prepare.outputs.width }}" \
+            --height "${{ needs.prepare.outputs.height }}"
+
+      - name: Build 12-frame preview contact sheet (4x3)
+        run: |
+          MP4="out/final/${{ needs.prepare.outputs.episode_id }}.mp4"
+          DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$MP4")
+          FPS_SAMPLE=$(python3 -c "print(f'{12.0/max(1.0, float(\"${DUR}\")):.4f}')")
+          ffmpeg -y -hide_banner -loglevel error \
+            -i "$MP4" \
+            -vf "fps=${FPS_SAMPLE},scale=320:180,tile=4x3" \
+            -frames:v 1 out/final/preview_12frames.png
+          ls -lh out/final/preview_12frames.png
+
+      - name: Upload Final MP4 & 12-frame sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: disaster-doc-${{ needs.prepare.outputs.episode_id }}
+          path: |
+            out/final/${{ needs.prepare.outputs.episode_id }}.mp4
+            out/final/preview_12frames.png
+          retention-days: 7
+
+      - name: Send FULL playable MP4 (<=45MB) and 12-frame sheet to Telegram
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EP_ID: ${{ needs.prepare.outputs.episode_id }}
+          EP_TITLE: ${{ needs.prepare.outputs.episode_title }}
+          EP_RES: "${{ needs.prepare.outputs.width }}x${{ needs.prepare.outputs.height }}"
+          RUN_URL: "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          token = os.environ.get("TG_TOKEN", "").strip()
+          chat = os.environ.get("TG_CHAT", "").strip()
+          if not token or not chat:
+              print("Thiếu TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID -> bỏ qua gửi Telegram.")
+              sys.exit(0)
+
+          ep_id = os.environ["EP_ID"]
+          ep_title = os.environ.get("EP_TITLE") or ep_id
+          ep_res = os.environ["EP_RES"]
+          run_url = os.environ["RUN_URL"]
+          mp4 = f"out/final/{ep_id}.mp4"
+          img = "out/final/preview_12frames.png"
+          size_mb = round(os.path.getsize(mp4) / 1048576.0, 2)
+          print(f"Final MP4 size: {size_mb} MB")
+
+          def curl_tg(endpoint, fields):
+              cmd = ["curl", "-sS", "--max-time", "180", "-F", f"chat_id={chat}"]
+              for k, v in fields:
+                  cmd += ["-F", f"{k}={v}"]
+              cmd.append(f"https://api.telegram.org/bot{token}/{endpoint}")
+              out = subprocess.check_output(cmd, text=True)
+              return json.loads(out) if out.strip() else {"ok": False, "description": "empty response"}
+
+          send_mp4 = mp4
+          if size_mb > 47.5:
+              dur_sec = float(subprocess.check_output(
+                  ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                   "-of", "default=noprint_wrappers=1:nokey=1", mp4], text=True
+              ).strip() or "420")
+              target_v_kbps = max(320, min(1400, int((43.0 * 8192.0) / max(30.0, dur_sec) - 96)))
+              tg_mp4 = f"out/final/{ep_id}_tg.mp4"
+              print(f"MP4 {size_mb} MB > 47.5 MB -> auto-compress Telegram copy at {target_v_kbps}k -> {tg_mp4}")
+              subprocess.check_call([
+                  "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                  "-i", mp4,
+                  "-c:v", "libx264", "-preset", "fast",
+                  "-b:v", f"{target_v_kbps}k", "-maxrate", f"{int(target_v_kbps * 1.15)}k",
+                  "-bufsize", f"{target_v_kbps * 2}k", "-pix_fmt", "yuv420p",
+                  "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
+                  tg_mp4,
+              ])
+              send_mp4 = tg_mp4
+              size_mb = round(os.path.getsize(send_mp4) / 1048576.0, 2)
+              print(f"Telegram-ready MP4 size: {size_mb} MB")
+
+          res_v = curl_tg("sendVideo", [
+              ("supports_streaming", "true"),
+              ("caption", f"🎬 {ep_title}\n• {ep_res} • {size_mb} MB • QC PASS\n• Bản gốc HD: {run_url}"),
+              ("video", f"@{send_mp4}"),
+          ])
+          print("telegram video ok:", res_v.get("ok"), res_v.get("description", ""))
+
+          res_p = curl_tg("sendPhoto", [
+              ("caption", f"🖼️ Ảnh lưới 12 khung (4x3) — {ep_title}"),
+              ("photo", f"@{img}"),
+          ])
+          print("telegram photo ok:", res_p.get("ok"), res_p.get("description", ""))
+          sys.exit(0 if (res_v.get("ok") and res_p.get("ok")) else 1)
+          PY
+
+  notify_failure:
+    needs: [prepare, render_scenes, merge_and_qc]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send failure alert to Telegram
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          INPUT_TOPIC: ${{ inputs.topic }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          token = os.environ.get("TG_TOKEN", "").strip()
+          chat = os.environ.get("TG_CHAT", "").strip()
+          if not token or not chat:
+              raise SystemExit(0)
+          topic = os.environ.get("INPUT_TOPIC", "").strip() or "(JSON sẵn có)"
+          msg = f"❌ Dựng video thất bại!\n• Chủ đề: {topic}\n• Xem log lỗi tại: {os.environ['RUN_URL']}"
+          payload = json.dumps({"chat_id": chat, "text": msg, "disable_web_page_preview": True}).encode("utf-8")
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=payload, headers={"Content-Type": "application/json"}, method="POST",
+          )
+          urllib.request.urlopen(req, timeout=20).read()
+          PY

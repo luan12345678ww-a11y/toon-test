@@ -1,0 +1,34 @@
+# Bảo mật: chặn tuyệt đối file .env chứa API key
+.env
+.env.*
+*.env
+
+# Video & media đầu ra nặng (không đẩy lên Git)
+output/
+out/
+src/video/out/
+src/video/public/audio/*.mp3
+src/video/public/maps/*.jpg
+src/video/public/archival/*
+!src/video/public/audio/.gitkeep
+!src/video/public/maps/.gitkeep
+!src/video/public/archival/.gitkeep
+
+# Node.js / Remotion
+node_modules/
+src/video/node_modules/
+
+# Python cache & môi trường ảo
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Hệ điều hành & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

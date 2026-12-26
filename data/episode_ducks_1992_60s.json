@@ -1,0 +1,154 @@
+{
+  "episode_id": "ducks_1992_ocean_60s",
+  "episode_title": "28.800 Con Vịt Cao Su Giải Mã Toàn Bộ Đại Dương (1992)",
+  "mode": "test_1min",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "voice": {
+    "provider": "gemini_tts",
+    "voice_name": "Fenrir"
+  },
+  "archival_clips": [],
+  "chapters": [
+    {
+      "id": "ch01_storm_spill",
+      "title": "Phần 1: Cơn Bão Giữa Thái Bình Dương",
+      "scenes": [
+        {
+          "id": "sc01_container_fall",
+          "type": "pov_3d",
+          "pov_narration": "Năm 1992, một cơn bão khổng lồ đánh rơi cả container chở 28.800 con vịt cao su xuống giữa Thái Bình Dương!",
+          "dialogue": [
+            {
+              "speaker": "Narrator",
+              "side": "narrator",
+              "voice": "Fenrir",
+              "style": "urgent_tense",
+              "text": "Năm 1992, một cơn bão điên cuồng đã hất văng cả container chở 28.800 con vịt cao su xuống giữa Thái Bình Dương!"
+            },
+            {
+              "speaker": "Thủy thủ Nam",
+              "side": "left",
+              "voice": "Puck",
+              "style": "urgent_tense",
+              "text": "Thuyền trưởng ơi! Thùng đồ chơi bung nắp rồi, hàng vạn con vịt đang tràn ra đầy mặt biển!"
+            }
+          ],
+          "duration": 15,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["clock_tick"],
+          "hud": {
+            "clock": "10/01/1992 • THÁI BÌNH DƯƠNG",
+            "location": "BẮC THÁI BÌNH DƯƠNG",
+            "warning_text": "28.800 VỊT CAO SU RƠI XUỐNG BIỂN"
+          },
+          "sources": [
+            { "claim": "Ngày 10/01/1992 tàu Ever Laurel đánh rơi container chứa 28.800 đồ chơi nhựa Friendly Floatees ở Bắc Thái Bình Dương", "reference": "NOAA & Curtis Ebbesmeyer (1992)" }
+          ]
+        },
+        {
+          "id": "sc02_ocean_map",
+          "type": "satellite_map",
+          "pov_narration": "Ai cũng tưởng chúng chìm nghỉm, nhưng 10 tháng sau, đàn vịt bất ngờ dạt vào tận bờ biển Alaska lạnh giá!",
+          "dialogue": [
+            {
+              "speaker": "Narrator",
+              "side": "narrator",
+              "voice": "Fenrir",
+              "style": "urgent_tense",
+              "text": "Ai cũng tưởng chúng mất tích mãi mãi — nhưng 10 tháng sau, hàng trăm con vịt vàng bỗng dạt vào tận bờ biển Alaska!"
+            }
+          ],
+          "duration": 14,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["sonar_ping"],
+          "hud": {
+            "clock": "11/1992 • ALASKA",
+            "location": "HẢI LƯU BẮC THÁI BÌNH DƯƠNG",
+            "warning_text": "TRÔI HƠN 3.200 KM"
+          },
+          "map_config": {
+            "bounds": { "lon_min": -175.0, "lon_max": -130.0, "lat_min": 42.0, "lat_max": 62.0 },
+            "points": [
+              { "name": "Điểm rơi Container", "sub": "44.7°N 178.1°E", "lat": 45.0, "lon": -170.0 },
+              { "name": "Sitka, Alaska", "sub": "Dạt bờ tháng 11/1992", "lat": 57.05, "lon": -135.33 }
+            ],
+            "zoom_start": 1.0,
+            "zoom_end": 1.32
+          },
+          "sources": [
+            { "claim": "Những con vịt đầu tiên dạt vào Sitka, Alaska vào tháng 11/1992", "reference": "Hải dương học Curtis Ebbesmeyer" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch02_science_twist",
+      "title": "Phần 2: Thí Nghiệm Khoa Học Vĩ Đại Nhất",
+      "scenes": [
+        {
+          "id": "sc03_scientist_discovery",
+          "type": "pov_3d",
+          "pov_narration": "Nhà hải dương học Curtis Ebbesmeyer lập tức mừng rỡ: đàn vịt này vừa biến thành bộ cảm biến miễn phí vẽ lại hải lưu Trái Đất!",
+          "dialogue": [
+            {
+              "speaker": "Tiến sĩ Curtis",
+              "side": "left",
+              "voice": "Puck",
+              "style": "urgent_tense",
+              "text": "Tuyệt vời! Bình thường tôi chỉ thả được 500 phao theo dõi, giờ đại dương tặng miễn phí gần 30 nghìn con vịt!"
+            },
+            {
+              "speaker": "Trợ lý Mai",
+              "side": "right",
+              "voice": "Aoede",
+              "style": "urgent_tense",
+              "text": "Thầy ơi, có nhóm còn xuyên qua cả Bắc Băng Dương để sang tận bờ biển nước Anh luôn rồi!"
+            }
+          ],
+          "duration": 16,
+          "mood": "eerie",
+          "voice_style": "urgent_tense",
+          "sfx": ["heartbeat"],
+          "hud": {
+            "clock": "1992 – 2007 • TOÀN CẦU",
+            "location": "PHÒNG THÍ NGHIỆM HẢI DƯƠNG HỌC",
+            "warning_text": "27.000 KM QUA BẮC BĂNG DƯƠNG"
+          },
+          "sources": [
+            { "claim": "Curtis Ebbesmeyer theo dõi đàn vịt nhựa suốt hơn 15 năm để đo tốc độ hải lưu Bắc Thái Bình Dương và Bắc Băng Dương", "reference": "Moby-Duck / NOAA Ocean Service" }
+          ]
+        },
+        {
+          "id": "sc04_twist_ending",
+          "type": "pov_3d",
+          "pov_narration": "Một tai nạn tàu chở đồ chơi lại giúp khoa học vẽ chính xác bản đồ hải lưu — nhưng cũng phơi bày sự thật đáng sợ: nhựa gần như không bao giờ biến mất!",
+          "dialogue": [
+            {
+              "speaker": "Narrator",
+              "side": "narrator",
+              "voice": "Fenrir",
+              "style": "chilling_slow",
+              "text": "Một tai nạn đồ chơi giúp khoa học giải mã cả đại dương, nhưng cái kết lại rợn người: sau hơn 30 năm, những con vịt nhựa ấy vẫn còn trôi ngoài kia!"
+            }
+          ],
+          "duration": 15,
+          "mood": "somber",
+          "voice_style": "somber_calm",
+          "sfx": ["sonar_ping"],
+          "hud": {
+            "clock": "SAU HƠN 30 NĂM",
+            "location": "ĐẠI DƯƠNG TRÁI ĐẤT",
+            "warning_text": "NGUỒN: NOAA & CURTIS EBBESMEYER (1992)"
+          },
+          "sources": [
+            { "claim": "Các con vịt nhựa Friendly Floatees vẫn được tìm thấy sau nhiều thập kỷ do độ bền của nhựa", "reference": "NOAA Marine Debris Program" }
+          ]
+        }
+      ]
+    }
+  ]
+}
