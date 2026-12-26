@@ -1,0 +1,173 @@
+{
+  "episode_id": "mau_chu_de_moi_60s",
+  "episode_title": "[ĐIỀN TIÊU ĐỀ HẤP DẪN CHO CHỦ ĐỀ CỦA BẠN]",
+  "mode": "test_1min",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "voice": {
+    "provider": "gemini_tts",
+    "voice_name": "Fenrir"
+  },
+  "archival_clips": [],
+  "chapters": [
+    {
+      "id": "ch01_hook_and_setup",
+      "title": "Phần 1: Hook 3 Giây & Bối Cảnh",
+      "scenes": [
+        {
+          "id": "sc01_hook_and_dialogue",
+          "type": "pov_3d",
+          "pov_narration": "[HOOK 0-3s: Nêu sự thật nghịch lý hoặc biến cố bất ngờ ngay câu đầu tiên!]",
+          "dialogue": [
+            {
+              "speaker": "Narrator",
+              "side": "narrator",
+              "voice": "Fenrir",
+              "style": "urgent_tense",
+              "text": "[HOOK + BỐI CẢNH: Năm ..., tại ..., một sự kiện tưởng chừng vô lý đã xảy ra khiến cả thế giới chấn động!]"
+            },
+            {
+              "speaker": "[Tên Nhân Vật Trái]",
+              "side": "left",
+              "voice": "Puck",
+              "style": "urgent_tense",
+              "text": "[CÂU THOẠI 1: Câu cảm thán ngắn gọn, năng nổ phản ứng với biến cố!]"
+            },
+            {
+              "speaker": "[Tên Nhân Vật Phải]",
+              "side": "right",
+              "voice": "Aoede",
+              "style": "urgent_tense",
+              "text": "[CÂU THOẠI 2: Câu đáp đẩy mâu thuẫn hoặc sự tò mò lên cao hơn!]"
+            }
+          ],
+          "duration": 15,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["clock_tick"],
+          "hud": {
+            "clock": "[NĂM / GIỜ]",
+            "location": "[ĐỊA ĐIỂM CHÍNH]",
+            "warning_text": "[TỪ KHÓA HOOK <= 6 TỪ]"
+          },
+          "sources": [
+            {
+              "claim": "[Dữ kiện thật kiểm chứng cho Cảnh 1]",
+              "reference": "[Nguồn chính thống: NASA / NOAA / BBC / Wikipedia...]"
+            }
+          ]
+        },
+        {
+          "id": "sc02_map_or_scale",
+          "type": "satellite_map",
+          "pov_narration": "[Mở rộng quy mô bằng bản đồ vệ tinh thật — cho thấy khoảng cách, lộ trình hoặc phạm vi ảnh hưởng.]",
+          "dialogue": [
+            {
+              "speaker": "Narrator",
+              "side": "narrator",
+              "voice": "Fenrir",
+              "style": "urgent_tense",
+              "text": "[GIẢI THÍCH QUY MÔ: Nhìn từ vệ tinh, sự kiện lan rộng từ điểm A sang điểm B với con số không ai ngờ tới!]"
+            }
+          ],
+          "duration": 15,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["sonar_ping"],
+          "hud": {
+            "clock": "[MỐC THỜI GIAN 2]",
+            "location": "[KHU VỰC BẢN ĐỒ]",
+            "warning_text": "[CON SỐ ẤN TƯỢNG]"
+          },
+          "map_config": {
+            "bounds": { "lon_min": 102.0, "lon_max": 110.5, "lat_min": 8.4, "lat_max": 23.5 },
+            "points": [
+              { "name": "[Điểm A]", "sub": "[Chú thích A]", "lat": 21.03, "lon": 105.85 },
+              { "name": "[Điểm B]", "sub": "[Chú thích B]", "lat": 10.82, "lon": 106.63 }
+            ],
+            "zoom_start": 1.0,
+            "zoom_end": 1.32
+          },
+          "sources": [
+            {
+              "claim": "[Dữ kiện tọa độ & quy mô thật cho Cảnh 2]",
+              "reference": "[Nguồn bản đồ / báo cáo]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch02_climax_and_twist",
+      "title": "Phần 2: Cao Trào, Cơ Chế & Cái Kết Bất Ngờ",
+      "scenes": [
+        {
+          "id": "sc03_mechanism_dialogue",
+          "type": "pov_3d",
+          "pov_narration": "[Cao trào & giải thích cơ chế thật bằng 1 ví dụ đời thường ai cũng hiểu ngay.]",
+          "dialogue": [
+            {
+              "speaker": "[Tên Nhân Vật Trái]",
+              "side": "left",
+              "voice": "Puck",
+              "style": "urgent_tense",
+              "text": "[PHÁT HIỆN BƯỚC NGOẶT: Khoan đã! Hóa ra lý do thật sự không phải như mọi người nghĩ!]"
+            },
+            {
+              "speaker": "[Tên Nhân Vật Phải]",
+              "side": "right",
+              "voice": "Aoede",
+              "style": "urgent_tense",
+              "text": "[ẨN DỤ ĐỜI THƯỜNG: Nói dễ hiểu thì nó giống hệt như khi bạn ... vậy đó!]"
+            }
+          ],
+          "duration": 15,
+          "mood": "eerie",
+          "voice_style": "urgent_tense",
+          "sfx": ["heartbeat"],
+          "hud": {
+            "clock": "[MỐC CAO TRÀO]",
+            "location": "[BỐI CẢNH GIẢI THÍCH]",
+            "warning_text": "[CƠ CHẾ CHÍNH]"
+          },
+          "sources": [
+            {
+              "claim": "[Cơ chế khoa học / lịch sử của Cảnh 3]",
+              "reference": "[Nguồn tài liệu]"
+            }
+          ]
+        },
+        {
+          "id": "sc04_twist_and_source",
+          "type": "pov_3d",
+          "pov_narration": "[Cái kết bất ngờ (Twist) kết nối lại với Hook ban đầu + câu hỏi mở cho khán giả bình luận.]",
+          "dialogue": [
+            {
+              "speaker": "Narrator",
+              "side": "narrator",
+              "voice": "Fenrir",
+              "style": "chilling_slow",
+              "text": "[TWIST KẾT THÚC: Tưởng chừng chỉ là một sự cố nhỏ, nhưng hậu quả của nó vẫn còn ảnh hưởng đến tận hôm nay — còn bạn thì nghĩ sao?]"
+            }
+          ],
+          "duration": 15,
+          "mood": "somber",
+          "voice_style": "somber_calm",
+          "sfx": ["sonar_ping"],
+          "hud": {
+            "clock": "[HIỆN TẠI]",
+            "location": "[KẾT THÚC]",
+            "warning_text": "NGUỒN: [TÊN NGUỒN CHÍNH THỐNG]"
+          },
+          "sources": [
+            {
+              "claim": "[Kết quả / bài học đã kiểm chứng cho Cảnh 4]",
+              "reference": "[Nguồn chính thống]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
