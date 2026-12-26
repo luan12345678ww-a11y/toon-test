@@ -31,9 +31,9 @@ from src.common.gemini_keys import (  # noqa: E402
     discover_gemini_models,
     discover_groq_models,
 )
+from src.assets.generate_episode_assets import generate_episode_assets  # noqa: E402
 from src.voice.mix_disaster_audio import build_chapter_audio  # noqa: E402
 from src.writer.fetch_archival import fetch_archival_clips  # noqa: E402
-from src.writer.fetch_scene_backgrounds import ensure_scene_backgrounds  # noqa: E402
 from src.writer.generate_episode_from_topic import generate_episode_from_topic  # noqa: E402
 from tests.test_scene_schema import validate_episode  # noqa: E402
 
@@ -44,11 +44,54 @@ MATRIX_JSON = ROOT / "out" / "chapters_matrix.json"
 GENERATED_JSON = ROOT / "out" / "generated_episode.json"
 
 
-def fetch_esri_satellite_map(bounds: dict[str, float], out_jpg: Path, width: int = 1280, height: int = 960) -> str:
-    """Tải ảnh vệ tinh ESRI World Imagery chuẩn EPSG:4326 khớp chính xác bounds."""
-    out_jpg.parent.mkdir(parents=True, exist_ok=True)
+def unwrap_antimeridian_points(points: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], bool]:
+    """
+    Xử lý bọc vòng kinh tuyến +-180° (VD: Thái Bình Dương từ +178°E sang -135°W):
+    nếu kinh độ trải qua đường đổi ngày quốc tế, chuyển các điểm âm sang [180..360]
+    để quỹ đạo và bounding box liên tục tuyệt đối, không bị gãy/hở mép.
+    """
+    if not points:
+        return [], False
+    lons = [float(p["lon"]) for p in points]
+    raw_span = max(lons) - min(lons)
+    shifted = [x + 360.0 if x < 0.0 else x for x in lons]
+    shifted_span = max(shifted) - min(shifted)
+    crossed = shifted_span + 1.0 < raw_span
+    out: list[dict[str, Any]] = []
+    for p, s_lon in zip(points, shifted):
+        cp = dict(p)
+        cp["lon_unwrapped"] = round(s_lon if crossed else float(p["lon"]), 5)
+        out.append(cp)
+    return out, crossed
+
+
+def compute_buffered_map_bounds(bounds: dict[str, float], *, pad_tiles: int = 2) -> dict[str, float]:
+    """
+    Tính dư buffer tile tối thiểu +2 hàng/cột cả 4 phía (~45% biên mỗi chiều)
+    theo vùng pan/zoom để SatelliteMap.tsx KHÔNG BAO GIỜ lộ khoảng đen ở mép.
+    """
+    lon_min = float(bounds.get("lon_min", bounds.get("min_lon", -180.0)))
+    lon_max = float(bounds.get("lon_max", bounds.get("max_lon", 180.0)))
+    lat_min = float(bounds.get("lat_min", bounds.get("min_lat", -60.0)))
+    lat_max = float(bounds.get("lat_max", bounds.get("max_lat", 60.0)))
+    if lon_max < lon_min:
+        lon_max += 360.0
+
+    lon_span = max(2.0, lon_max - lon_min)
+    lat_span = max(2.0, lat_max - lat_min)
+    pad_ratio = max(0.35, 0.22 * pad_tiles)  # pad_tiles=2 -> +44% mỗi phía
+
+    return {
+        "lon_min": round(lon_min - lon_span * pad_ratio, 4),
+        "lon_max": round(lon_max + lon_span * pad_ratio, 4),
+        "lat_min": round(max(-85.0, lat_min - lat_span * pad_ratio), 4),
+        "lat_max": round(min(85.0, lat_max + lat_span * pad_ratio), 4),
+    }
+
+
+def _download_esri_bbox(lon_min: float, lat_min: float, lon_max: float, lat_max: float, out_jpg: Path, width: int, height: int) -> bool:
     params = urllib.parse.urlencode({
-        "bbox": f"{bounds['lon_min']},{bounds['lat_min']},{bounds['lon_max']},{bounds['lat_max']}",
+        "bbox": f"{lon_min},{lat_min},{lon_max},{lat_max}",
         "bboxSR": "4326",
         "imageSR": "4326",
         "size": f"{width},{height}",
@@ -61,15 +104,56 @@ def fetch_esri_satellite_map(bounds: dict[str, float], out_jpg: Path, width: int
     ]
     for url in urls:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "DisasterDocEngine/2.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "DisasterDocEngine/3.0"})
             with urllib.request.urlopen(req, timeout=30) as resp:
                 data = resp.read()
-                if len(data) > 25_000 and data[:2] == b"\xff\xd8":
+                if len(data) > 20_000 and data[:2] == b"\xff\xd8":
                     out_jpg.write_bytes(data)
-                    print(f"[SAT MAP] Tải ảnh vệ tinh ESRI thành công -> {out_jpg.name} ({len(data)} bytes)")
-                    return "esri_world_imagery"
+                    return True
         except Exception as e:
             print(f"[SAT MAP] Lỗi nguồn {url.split('/')[2]}: {e}")
+    return False
+
+
+def fetch_esri_satellite_map(bounds: dict[str, float], out_jpg: Path, width: int = 2048, height: int = 1536) -> str:
+    """
+    Tải ảnh vệ tinh ESRI World Imagery chuẩn EPSG:4326 có buffer overscan 4 phía
+    và tự động ghép 2 nửa Đông/Tây bằng FFmpeg khi băng qua kinh tuyến +-180°.
+    """
+    out_jpg.parent.mkdir(parents=True, exist_ok=True)
+    lon_min = float(bounds["lon_min"])
+    lon_max = float(bounds["lon_max"])
+    lat_min = float(bounds["lat_min"])
+    lat_max = float(bounds["lat_max"])
+
+    if lon_max > 180.0 and lon_min < 180.0:
+        # Băng qua kinh tuyến 180° -> tải 2 mảnh [lon_min..180] và [-180..lon_max-360] rồi ghép ngang liền mạch
+        left_span = 180.0 - lon_min
+        right_span = lon_max - 180.0
+        total_span = max(1e-6, left_span + right_span)
+        w_left = max(128, int(round(width * (left_span / total_span))))
+        w_right = max(128, width - w_left)
+        tmp_l = out_jpg.with_suffix(".west.jpg")
+        tmp_r = out_jpg.with_suffix(".east.jpg")
+        ok_l = _download_esri_bbox(lon_min, lat_min, 180.0, lat_max, tmp_l, w_left, height)
+        ok_r = _download_esri_bbox(-180.0, lat_min, lon_max - 360.0, lat_max, tmp_r, w_right, height)
+        if ok_l and ok_r:
+            subprocess.check_call([
+                "ffmpeg", "-y", "-v", "error", "-i", str(tmp_l), "-i", str(tmp_r),
+                "-filter_complex", "hstack=inputs=2", "-frames:v", "1", str(out_jpg),
+            ])
+            tmp_l.unlink(missing_ok=True)
+            tmp_r.unlink(missing_ok=True)
+            print(f"[SAT MAP] Ghép ảnh vệ tinh ESRI bọc vòng +-180° thành công -> {out_jpg.name}")
+            return "esri_world_imagery_wrapped"
+        tmp_l.unlink(missing_ok=True)
+        tmp_r.unlink(missing_ok=True)
+    else:
+        clamped_min = max(-180.0, lon_min)
+        clamped_max = min(180.0, lon_max)
+        if _download_esri_bbox(clamped_min, lat_min, clamped_max, lat_max, out_jpg, width, height):
+            print(f"[SAT MAP] Tải ảnh vệ tinh ESRI overscan ({width}x{height}) thành công -> {out_jpg.name}")
+            return "esri_world_imagery"
 
     subprocess.check_call([
         "ffmpeg", "-y", "-v", "error", "-f", "lavfi",
@@ -208,16 +292,31 @@ def main() -> int:
         for sc in ch["scenes"]:
             if sc["type"] == "satellite_map":
                 mc = sc["map_config"]
+                unwrapped_pts, crossed = unwrap_antimeridian_points(mc.get("points", []))
+                mc["points"] = unwrapped_pts
+                mc["antimeridian_wrapped"] = crossed
+                raw_b = mc["bounds"]
+                if crossed and unwrapped_pts:
+                    u_lons = [p["lon_unwrapped"] for p in unwrapped_pts]
+                    u_lats = [float(p["lat"]) for p in unwrapped_pts]
+                    raw_b = {
+                        "lon_min": min(u_lons),
+                        "lon_max": max(u_lons),
+                        "lat_min": min(u_lats),
+                        "lat_max": max(u_lats),
+                    }
+                padded_b = compute_buffered_map_bounds(raw_b, pad_tiles=2)
+                mc["padded_bounds"] = padded_b
                 map_file = MAPS_DIR / f"{sc['id']}.jpg"
-                src_label = fetch_esri_satellite_map(mc["bounds"], map_file, width=1280, height=960)
+                src_label = fetch_esri_satellite_map(padded_b, map_file, width=2048, height=1536)
                 mc["image_public_path"] = f"maps/{sc['id']}.jpg"
-                mc["image_width"] = 1280
-                mc["image_height"] = 960
+                mc["image_width"] = 2048
+                mc["image_height"] = 1536
                 mc["sat_source"] = src_label
 
-    # 2. Tải & cắt tư liệu thật + tự sinh ảnh nền 3D vẽ tay riêng cho từng cảnh (cho video dài 8-10 phút)
+    # 2. Tải tư liệu thật + sinh mới 100% ảnh nền 16:9 riêng từng cảnh & sprite nhân vật bust-up
     archival_manifest = fetch_archival_clips(episode)
-    ensure_scene_backgrounds(episode, g_pool)
+    generate_episode_assets(episode, g_pool)
 
     # 3. Sinh Gemini TTS + trộn âm thanh 3 lớp cho từng chapter
     tts_models = discover_gemini_models(g_pool, kind="tts")
