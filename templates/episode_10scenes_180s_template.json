@@ -1,0 +1,247 @@
+{
+  "episode_id": "template_10scenes_180s",
+  "episode_title": "[TÊN CHỦ ĐỀ] — Bản chuẩn 10 cảnh (180 giây @ 30fps)",
+  "mode": "disaster_pov_documentary",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "voice": {
+    "provider": "gemini_tts",
+    "voice_name": "Fenrir",
+    "style_prompt": "Giọng kể chuyện sôi nổi, câu ngắn dứt khoát 12-15 chữ, tạo tò mò liên tục."
+  },
+  "retention_spec": {
+    "total_scenes": 10,
+    "target_duration_sec": 180,
+    "pattern_interrupt_max_sec": 3,
+    "bgm_drop_scenes": ["s01_hook", "s06_rehook_turn", "s09_decode"],
+    "audio_levels_db": { "voice": 0, "bgm_ducked": -20, "sfx": -11 },
+    "subtitle_mode": "keyword_highlight_2_4_words"
+  },
+  "chapters": [
+    {
+      "id": "ch01_hook_and_escalation",
+      "title": "CHƯƠNG 1: HOOK & LEO THANG (CẢNH 01–04)",
+      "scenes": [
+        {
+          "id": "s01_hook",
+          "type": "pov_3d",
+          "duration": 15,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["riser", "bass_drop", "clock_tick"],
+          "bgm_drop": { "enabled": true, "silence_sec": 1.8, "hit_sfx": "bass_drop" },
+          "transition_out": "whip_pan",
+          "palette": "alert_red",
+          "keyword_highlights": ["[CON SỐ SỐC]", "[CÂU HỎI LỬNG?]"],
+          "stat_popup": { "label": "[THÔNG SỐ BÁO ĐỘNG]", "value": 28800, "unit": "" },
+          "hud": { "location": "CẢNH 01/10 | [MỐC CAO TRÀO]" },
+          "pov_narration": "[Đẩy thẳng hậu quả nặng nhất trong 12 chữ]. Nhưng vì sao chuyện này lại xảy ra?",
+          "dialogue": [
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "[Đẩy thẳng hậu quả nặng nhất trong 12 chữ]." },
+            { "speaker": "Nhân vật A", "voice": "Puck", "side": "left", "emotion": "shock", "text": "[Câu phản ứng sốc tối đa 10 chữ!]" },
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "[Câu hỏi mở chưa giải đáp ngay để giữ chân]." }
+          ],
+          "visual_prompt": "Wide 16:9 2D-on-3D dramatic paper-cut cartoon scene, urgent red alert lighting, chaotic peak moment, clean bright colors, no text",
+          "sources": ["[NGUỒN CHÍNH THỨC — NĂM]"]
+        },
+        {
+          "id": "s02_origin",
+          "type": "pov_3d",
+          "duration": 18,
+          "mood": "eerie",
+          "voice_style": "chilling_slow",
+          "sfx": ["tick", "pop"],
+          "transition_out": "match_cut",
+          "palette": "warm_daylight",
+          "keyword_highlights": ["[NĂM KHỞI ĐẦU]", "[ĐỊA ĐIỂM]"],
+          "hud": { "location": "CẢNH 02/10 | [MỐC KHỞI ĐẦU]" },
+          "pov_narration": "Tua ngược về [ngày/năm]. Mọi thứ bắt đầu hoàn toàn bình thường, cho tới chi tiết nhỏ này.",
+          "dialogue": [
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "Tua ngược về [ngày/năm] tại [địa điểm]." },
+            { "speaker": "Nhân vật A", "voice": "Puck", "side": "left", "emotion": "explain", "text": "[Thoại giới thiệu bối cảnh ngắn 12 chữ]." },
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "[Nested Loop: Không ai ngờ chỉ vài giờ sau, thứ này đổi hướng]." }
+          ],
+          "visual_prompt": "Wide 16:9 2D-on-3D stylized paper-cut cartoon establishing shot, calm starting point before the incident, crisp shadows, no text",
+          "sources": ["[NGUỒN CHÍNH THỨC — NĂM]"]
+        },
+        {
+          "id": "s03_escalation_1",
+          "type": "satellite_map",
+          "duration": 18,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["tick", "whoosh", "radar_ping"],
+          "transition_out": "map_zoom",
+          "palette": "tactical_blue",
+          "keyword_highlights": ["[KHOẢNG CÁCH KM]", "[TỐC ĐỘ]"],
+          "stat_popup": { "label": "QUÃNG ĐƯỜNG", "value": 1200, "unit": "km" },
+          "hud": { "location": "CẢNH 03/10 | [TỌA ĐỘ A → B]" },
+          "map_config": {
+            "bounds": { "min_lon": 110.0, "max_lon": -130.0, "min_lat": 10.0, "max_lat": 60.0 },
+            "points": [
+              { "name": "ĐIỂM XUẤT PHÁT", "lat": 22.3, "lon": 114.2, "color": "#facc15" },
+              { "name": "ĐIỂM LEO THANG", "lat": 44.7, "lon": 178.1, "color": "#ef4444" }
+            ],
+            "route_animation": "stroke_dashoffset"
+          },
+          "pov_narration": "Chỉ trong [thời gian], phạm vi sự cố lan rộng [con số]. Và rắc rối thật sự mới bắt đầu.",
+          "dialogue": [
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "Chỉ trong [thời gian], phạm vi sự cố lan rộng [con số]." },
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "[Nested Loop: Nhưng sai lầm ở bước tiếp theo mới đẩy mọi thứ đi quá xa]." }
+          ],
+          "sources": ["[NGUỒN BẢN ĐỒ / DỮ LIỆU — NĂM]"]
+        },
+        {
+          "id": "s04_escalation_2",
+          "type": "pov_3d",
+          "duration": 19,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["tick", "pop", "riser"],
+          "transition_out": "whip_pan",
+          "palette": "storm_amber",
+          "keyword_highlights": ["[MỐC NGUY HIỂM]", "[CON SỐ TĂNG VỌT]"],
+          "stat_popup": { "label": "MỨC CẢNH BÁO", "value": 95, "unit": "%" },
+          "hud": { "location": "CẢNH 04/10 | [ÁP LỰC TĂNG CAO]" },
+          "pov_narration": "[Con số/sự kiện] vượt ngưỡng kiểm soát. Tưởng chừng mọi thứ đã dừng lại ở đó...",
+          "dialogue": [
+            { "speaker": "Nhân vật B", "voice": "Aoede", "side": "right", "emotion": "warn", "text": "[Cảnh báo ngắn 10-12 chữ về mức độ nghiêm trọng!]" },
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "Tưởng chừng mọi thứ đã dừng lại ở đó, nhưng..." }
+          ],
+          "visual_prompt": "Wide 16:9 2D-on-3D dynamic paper-cut cartoon scene, amber warning glow, escalating tension, bold silhouettes, no text",
+          "sources": ["[NGUỒN CHÍNH THỨC — NĂM]"]
+        }
+      ]
+    },
+    {
+      "id": "ch02_rehook_and_climax",
+      "title": "CHƯƠNG 2: CÚ BẺ LÁI & GIẢI MÃ (CẢNH 05–10)",
+      "scenes": [
+        {
+          "id": "s05_rehook_shift",
+          "type": "pov_3d",
+          "duration": 17,
+          "mood": "eerie",
+          "voice_style": "urgent_tense",
+          "sfx": ["tick", "whoosh"],
+          "transition_out": "match_cut",
+          "palette": "neon_teal_flip",
+          "keyword_highlights": ["BƯỚC NGOẶT", "[SỰ KIỆN MỚI]"],
+          "hud": { "location": "CẢNH 05/10 | CÚ BẺ LÁI" },
+          "pov_narration": "Đúng lúc ai cũng nghĩ đã xong, [biến cố mới] xuất hiện và đảo ngược hoàn toàn cục diện.",
+          "dialogue": [
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "Đúng lúc ai cũng nghĩ đã xong, một biến cố mới ập tới." },
+            { "speaker": "Nhân vật A", "voice": "Puck", "side": "left", "emotion": "shock", "text": "[Câu hỏi bất ngờ đẩy nhịp Re-hook]." }
+          ],
+          "visual_prompt": "Wide 16:9 2D-on-3D stylized paper-cut cartoon scene, completely new teal-and-violet palette shift, surprising plot twist reveal, no text",
+          "sources": ["[NGUỒN CHÍNH THỨC — NĂM]"]
+        },
+        {
+          "id": "s06_rehook_turn",
+          "type": "pov_3d",
+          "duration": 18,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["tick", "riser", "bass_drop"],
+          "bgm_drop": { "enabled": true, "silence_sec": 1.8, "hit_sfx": "bass_drop" },
+          "transition_out": "whip_pan",
+          "palette": "high_contrast_gold",
+          "keyword_highlights": ["[SỐ LIỆU GÂY SỐC]", "[BÍ MẬT]"],
+          "stat_popup": { "label": "PHÁT HIỆN MỚI", "value": 3, "unit": "lần" },
+          "hud": { "location": "CẢNH 06/10 | BIẾN CỐ MỚI" },
+          "pov_narration": "Hóa ra [sự thật bất ngờ 12 chữ]. Con số thực tế lớn gấp [X] lần dự đoán.",
+          "dialogue": [
+            { "speaker": "Nhân vật B", "voice": "Aoede", "side": "right", "emotion": "explain", "text": "[Tung dữ kiện bẻ lái trong 12 chữ]." },
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "Con số thực tế lớn gấp [X] lần mọi dự đoán trước đó." }
+          ],
+          "visual_prompt": "Wide 16:9 2D-on-3D high-contrast paper-cut cartoon scene, spotlight reveal on key clue, dramatic shadows, no text",
+          "sources": ["[NGUỒN CHÍNH THỨC — NĂM]"]
+        },
+        {
+          "id": "s07_peak_data",
+          "type": "pov_3d",
+          "duration": 18,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["tick", "pop", "click"],
+          "transition_out": "map_zoom",
+          "palette": "deep_navy_cyan",
+          "keyword_highlights": ["20% MẤU CHỐT", "[DỮ LIỆU THẬT]"],
+          "stat_popup": { "label": "SỐ LIỆU ĐỐI CHIẾU", "value": 100, "unit": "%" },
+          "hud": { "location": "CẢNH 07/10 | ĐỐI CHIẾU DỮ LIỆU" },
+          "pov_narration": "Đây là mảnh ghép đã bị giấu suốt từ đầu: [dữ kiện mấu chốt 12 chữ].",
+          "dialogue": [
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "Đây là mảnh ghép quan trọng nhất đã bị giấu từ đầu." },
+            { "speaker": "Nhân vật A", "voice": "Puck", "side": "left", "emotion": "explain", "text": "[So sánh đời thường dễ hiểu trong 12 chữ]." }
+          ],
+          "visual_prompt": "Wide 16:9 2D-on-3D stylized paper-cut cartoon lab/analysis room, crisp data cards, bright clean lighting, no text",
+          "sources": ["[NGUỒN CHÍNH THỨC — NĂM]"]
+        },
+        {
+          "id": "s08_satellite_closeup",
+          "type": "satellite_map",
+          "duration": 18,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["tick", "whoosh", "radar_ping"],
+          "transition_out": "match_cut",
+          "palette": "satellite_closeup",
+          "keyword_highlights": ["[HIỆN TRƯỜNG THẬT]", "[TỌA ĐỘ]"],
+          "hud": { "location": "CẢNH 08/10 | ZOOM HIỆN TRƯỜNG" },
+          "map_config": {
+            "bounds": { "min_lon": -150.0, "max_lon": -120.0, "min_lat": 48.0, "max_lat": 62.0 },
+            "points": [
+              { "name": "TÂM ĐIỂM HIỆN TRƯỜNG", "lat": 57.05, "lon": -135.33, "color": "#22c55e" }
+            ],
+            "route_animation": "stroke_dashoffset"
+          },
+          "pov_narration": "Phóng sát ảnh vệ tinh tại [địa điểm]: dấu vết thực tế nằm ngay tại tọa độ này.",
+          "dialogue": [
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "Phóng sát ảnh vệ tinh: dấu vết thực tế nằm ngay tọa độ này." }
+          ],
+          "sources": ["[NGUỒN VỆ TINH / TỔ CHỨC — NĂM]"]
+        },
+        {
+          "id": "s09_decode",
+          "type": "pov_3d",
+          "duration": 19,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["tick", "riser", "bass_drop"],
+          "bgm_drop": { "enabled": true, "silence_sec": 2.0, "hit_sfx": "bass_drop" },
+          "transition_out": "match_cut",
+          "palette": "revelation_white_gold",
+          "keyword_highlights": ["[SỰ THẬT CHỐT]", "[CƠ CHẾ]"],
+          "hud": { "location": "CẢNH 09/10 | GIẢI MÃ SỰ THẬT" },
+          "pov_narration": "Nguyên nhân thật sự không phải [hiểu lầm], mà chính là [cơ chế thật 10 chữ].",
+          "dialogue": [
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "Nguyên nhân thật sự không phải điều mọi người vẫn nghĩ." },
+            { "speaker": "Nhân vật B", "voice": "Aoede", "side": "right", "emotion": "explain", "text": "[Chốt sự thật giải mã Information Gap trong 12 chữ]." }
+          ],
+          "visual_prompt": "Wide 16:9 2D-on-3D crisp paper-cut cartoon climax reveal, golden clarity light breaking through, expressive character pose, no text",
+          "sources": ["[NGUỒN CHÍNH THỨC — NĂM]"]
+        },
+        {
+          "id": "s10_payoff_cliffhanger",
+          "type": "pov_3d",
+          "duration": 20,
+          "mood": "somber",
+          "voice_style": "somber_calm",
+          "sfx": ["tick", "pop"],
+          "transition_out": "fade",
+          "palette": "sunset_calm",
+          "keyword_highlights": ["[ĐÁP ÁN CẢNH 1]", "NGUỒN: [TỔ CHỨC]"],
+          "hud": { "location": "CẢNH 10/10 | NGUỒN: [TÊN NGUỒN — NĂM]" },
+          "pov_narration": "Đó là câu trả lời cho câu hỏi ở đầu video. Và nếu chuyện này lặp lại hôm nay thì sao?",
+          "dialogue": [
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "Đó là câu trả lời dứt điểm cho bí ẩn ở giây đầu tiên." },
+            { "speaker": "Narrator", "voice": "Fenrir", "side": "narrator", "text": "[Cliffhanger: Theo bạn, điều gì sẽ xảy ra nếu nó lặp lại hôm nay?]" }
+          ],
+          "visual_prompt": "Wide 16:9 2D-on-3D calm sunset paper-cut cartoon ending shot, slow pull-back horizon, warm thoughtful mood, no text",
+          "sources": ["[NGUỒN CHÍNH THỨC — NĂM]"]
+        }
+      ]
+    }
+  ]
+}
