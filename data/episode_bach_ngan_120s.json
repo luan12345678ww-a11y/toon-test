@@ -1,0 +1,357 @@
+{
+  "episode_id": "bach_ngan_1988_2016_120s",
+  "episode_title": "Hồ Sơ Bạch Ngân (1988–2016): 28 Năm Lẩn Trốn & Bước Ngoặt Y-DNA",
+  "mode": "test_1min",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "voice": {
+    "provider": "gemini_tts",
+    "voice_name": "Charon",
+    "style_prompt": "Giọng nam dẫn chuyện tài liệu trầm, đĩnh đạc, dứt khoát, không giật gân bạo lực."
+  },
+  "cast": [
+    {
+      "id": "host",
+      "name": "Người Dẫn Chuyện",
+      "side": "left",
+      "role": "host",
+      "appearance": "East Asian documentary host in neat dark blazer and glasses, calm analytical posture"
+    },
+    {
+      "id": "banca_bac",
+      "name": "Cô Lan (Cư dân Bạch Ngân)",
+      "side": "right",
+      "role": "banca_bac",
+      "appearance": "Middle-aged Northern Chinese-Vietnamese local woman in 1990s knit sweater and scarf, expressive worried face"
+    }
+  ],
+  "archival_clips": [],
+  "chapters": [
+    {
+      "id": "ch01_mystery_and_fear",
+      "title": "Phần 1: Thành Phố Bạch Ngân Trong Nỗi Lo Sợ (1988–2002)",
+      "scenes": [
+        {
+          "id": "sc01_hook_alley",
+          "type": "pov_3d",
+          "duration": 15,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["riser", "bass_drop", "clock_tick"],
+          "bgm_drop": { "enabled": true, "silence_sec": 1.8, "hit_sfx": "bass_drop" },
+          "transition_out": "whip_pan",
+          "keyword_highlights": ["14 NĂM", "230.000 VÂN TAY", "SAU 6 GIỜ TỐI"],
+          "stat_popup": { "label": "DẤU VÂN TAY THU THẬP", "value": 230000, "unit": "+" },
+          "hud": {
+            "clock": "1988 – 2002 • BẠCH NGÂN",
+            "location": "BẠCH NGÂN, CAM TÚC",
+            "warning_text": "11 NẠN NHÂN • KHÔNG MANH MỐI"
+          },
+          "pov_narration": "14 năm, 11 nạn nhân, hơn 230.000 dấu vân tay bị thu thập nhưng hung thủ vẫn bốc hơi. Chuyện gì đã khiến cả một thành phố không dám ra đường sau 6 giờ tối?",
+          "dialogue": [
+            {
+              "speaker": "Người Dẫn Chuyện",
+              "side": "narrator",
+              "role": "host",
+              "voice": "Charon",
+              "emotion": "warn",
+              "text": "14 năm, 11 nạn nhân, hơn 230.000 dấu vân tay bị thu thập nhưng hung thủ vẫn bốc hơi. Chuyện gì đã khiến cả một thành phố không dám ra đường sau 6 giờ tối?"
+            }
+          ],
+          "visual_prompt": "Empty narrow 1990s industrial city alleyway in Baiyin Gansu China, overcast gloomy slate sky, brick factory chimneys in distance, dim streetlamp glow, flat editorial documentary illustration, no people",
+          "sources": [
+            {
+              "claim": "Hơn 230.000 mẫu dấu vân tay được cảnh sát thu thập trong quá trình điều tra chuỗi vụ án Bạch Ngân",
+              "reference": "Tân Hoa Xã & Tòa án Nhân dân Trung cấp Bạch Ngân (2018)"
+            }
+          ]
+        },
+        {
+          "id": "sc02_map_baiyin",
+          "type": "satellite_map",
+          "duration": 15,
+          "mood": "eerie",
+          "voice_style": "chilling_slow",
+          "sfx": ["whoosh", "radar_ping", "pop"],
+          "transition_out": "paper_flip",
+          "keyword_highlights": ["THÁNG 5/1988", "THÀNH PHỐ MỎ", "11 NẠN NHÂN"],
+          "stat_popup": { "label": "TỔNG SỐ NẠN NHÂN (1988–2002)", "value": 11, "unit": "NẠN NHÂN" },
+          "hud": {
+            "clock": "05/1988 • 36.5448°N 104.1376°E",
+            "location": "BẠCH NGÂN, TỈNH CAM TÚC",
+            "warning_text": "1988 → 11 NẠN NHÂN"
+          },
+          "map_config": {
+            "bounds": { "lon_min": 102.5, "lon_max": 105.8, "lat_min": 35.4, "lat_max": 37.7 },
+            "points": [
+              {
+                "name": "Bạch Ngân, Cam Túc",
+                "sub": "36.5448°N, 104.1376°E • 05/1988",
+                "lat": 36.5448,
+                "lon": 104.1376,
+                "color": "#ef4444"
+              }
+            ],
+            "zoom_start": 1.08,
+            "zoom_end": 1.55
+          },
+          "pov_narration": "Tháng 5 năm 1988, vụ án đầu tiên xảy ra tại Bạch Ngân — một thành phố mỏ khép kín giữa vùng núi khô cằn tỉnh Cam Túc.",
+          "dialogue": [
+            {
+              "speaker": "Người Dẫn Chuyện",
+              "side": "narrator",
+              "role": "host",
+              "voice": "Charon",
+              "emotion": "explain",
+              "text": "Tháng 5 năm 1988, vụ án đầu tiên xảy ra tại Bạch Ngân — một thành phố mỏ khép kín giữa vùng núi khô cằn tỉnh Cam Túc."
+            }
+          ],
+          "sources": [
+            {
+              "claim": "Vụ án đầu tiên tại thành phố Bạch Ngân, tỉnh Cam Túc xảy ra vào tháng 5/1988",
+              "reference": "Tân Hoa Xã (2018)"
+            }
+          ]
+        },
+        {
+          "id": "sc03_market_fear",
+          "type": "pov_3d",
+          "duration": 15,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["pop", "heartbeat"],
+          "transition_out": "whip_pan",
+          "keyword_highlights": ["PHẢI CÓ NGƯỜI ĐÓN", "TRÁNH ĐỒ ĐỎ", "NỖI SỢ LAN RỘNG"],
+          "hud": {
+            "clock": "THẬP NIÊN 1990 • KHU CHỢ CŨ",
+            "location": "KHU CHỢ CŨ BẠCH NGÂN",
+            "warning_text": "CẢ THÀNH PHỐ CẢNH GIÁC"
+          },
+          "pov_narration": "Hồi đó con gái đi làm về là phải có người đón, ai mặc đồ đỏ là cả nhà bắt cởi ra ngay, sợ lắm!",
+          "dialogue": [
+            {
+              "speaker": "Cô Lan (Cư dân Bạch Ngân)",
+              "side": "right",
+              "role": "banca_bac",
+              "voice": "Kore",
+              "emotion": "shock",
+              "text": "Hồi đó con gái đi làm về là phải có người đón, ai mặc đồ đỏ là cả nhà bắt cởi ra ngay, sợ lắm!"
+            },
+            {
+              "speaker": "Người Dẫn Chuyện",
+              "side": "left",
+              "role": "host",
+              "voice": "Charon",
+              "emotion": "explain",
+              "text": "Nỗi bất an bao trùm từng con phố nhỏ suốt hơn một thập kỷ không lời giải."
+            }
+          ],
+          "visual_prompt": "Old 1990s Northern China outdoor neighborhood market at dusk, vintage stalls, warm tungsten bulbs against dusty brick walls, quiet tense atmosphere, flat editorial documentary illustration, no close-up faces",
+          "sources": [
+            {
+              "claim": "Người dân Bạch Ngân suốt nhiều năm lo sợ, phụ nữ không dám đi một mình buổi tối và tránh mặc đồ đỏ",
+              "reference": "Tân Hoa Xã (2016)"
+            }
+          ]
+        },
+        {
+          "id": "sc04_map_baotou",
+          "type": "satellite_map",
+          "duration": 15,
+          "mood": "eerie",
+          "voice_style": "urgent_tense",
+          "sfx": ["whoosh", "radar_ping"],
+          "transition_out": "map_zoom",
+          "keyword_highlights": ["BẠCH NGÂN → BAO ĐẦU", "DỪNG HẲN 2002", "HỒ SƠ CHẾT"],
+          "stat_popup": { "label": "KHOẢNG CÁCH 2 ĐỊA BÀN", "value": 680, "unit": "KM" },
+          "hud": {
+            "clock": "1988 – 2002 • CAM TÚC → NỘI MÔNG",
+            "location": "TUYẾN BẠCH NGÂN — BAO ĐẦU",
+            "warning_text": "MẤT DẤU SUỐT 14 NĂM"
+          },
+          "map_config": {
+            "bounds": { "lon_min": 102.0, "lon_max": 112.0, "lat_min": 35.0, "lat_max": 42.0 },
+            "points": [
+              {
+                "name": "Bạch Ngân, Cam Túc",
+                "sub": "36.5448°N, 104.1376°E",
+                "lat": 36.5448,
+                "lon": 104.1376,
+                "color": "#38bdf8"
+              },
+              {
+                "name": "Bao Đầu, Nội Mông",
+                "sub": "40.6574°N, 109.8403°E",
+                "lat": 40.6574,
+                "lon": 109.8403,
+                "color": "#ef4444"
+              }
+            ],
+            "zoom_start": 1.05,
+            "zoom_end": 1.42
+          },
+          "pov_narration": "Hung thủ mở rộng địa bàn từ Bạch Ngân lên tận Bao Đầu, Nội Mông, rồi bất ngờ dừng hẳn sau năm 2002, để lại hồ sơ chết suốt hơn một thập kỷ.",
+          "dialogue": [
+            {
+              "speaker": "Người Dẫn Chuyện",
+              "side": "narrator",
+              "role": "host",
+              "voice": "Charon",
+              "emotion": "warn",
+              "text": "Hung thủ mở rộng địa bàn từ Bạch Ngân lên tận Bao Đầu, Nội Mông, rồi bất ngờ dừng hẳn sau năm 2002, để lại hồ sơ chết suốt hơn một thập kỷ."
+            }
+          ],
+          "sources": [
+            {
+              "claim": "Chuỗi vụ án xảy ra tại Bạch Ngân (Cam Túc) và Bao Đầu (Nội Mông) từ 1988 đến 2002",
+              "reference": "Tòa án Nhân dân Trung cấp Bạch Ngân (2018)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch02_ydna_breakthrough",
+      "title": "Phần 2: Bước Ngoặt Y-DNA & Cái Kết Sau 28 Năm (2016–2019)",
+      "scenes": [
+        {
+          "id": "sc05_rehook_archive",
+          "type": "pov_3d",
+          "duration": 15,
+          "mood": "somber",
+          "voice_style": "urgent_tense",
+          "sfx": ["riser", "bass_drop", "tick"],
+          "bgm_drop": { "enabled": true, "silence_sec": 1.8, "hit_sfx": "bass_drop" },
+          "transition_out": "paper_flip",
+          "keyword_highlights": ["NĂM 2016", "VỤ TRỘM VẶT", "MANH MỐI CHẤN ĐỘNG"],
+          "stat_popup": { "label": "NĂM LẬT LẠI HỒ SƠ", "value": 2016, "unit": "" },
+          "hud": {
+            "clock": "2016 • PHÒNG LƯU TRỮ",
+            "location": "CÚ BẺ LÁI SAU 14 NĂM",
+            "warning_text": "HỒ SƠ ĐƯỢC MỞ LẠI"
+          },
+          "pov_narration": "Tưởng chừng vụ án đã chìm vào quên lãng mãi mãi — cho đến năm 2016, một vụ trộm vặt không hề liên quan lại làm lộ ra manh mối chấn động.",
+          "dialogue": [
+            {
+              "speaker": "Người Dẫn Chuyện",
+              "side": "left",
+              "role": "host",
+              "voice": "Charon",
+              "emotion": "shock",
+              "text": "Tưởng chừng vụ án đã chìm vào quên lãng mãi mãi — cho đến năm 2016, một vụ trộm vặt không hề liên quan lại làm lộ ra manh mối chấn động."
+            }
+          ],
+          "visual_prompt": "Dusty police cold-case archive room opening under crisp cold cyan fluorescent light, tall metal shelves with labeled case folders, sudden shift to cool blue-teal palette, flat editorial documentary illustration, no people",
+          "sources": [
+            {
+              "claim": "Năm 2016 cơ quan điều tra mở lại hồ sơ và phát hiện manh mối từ một vụ án hối lộ/trộm vặt của người họ hàng",
+              "reference": "Tân Hoa Xã (2016)"
+            }
+          ]
+        },
+        {
+          "id": "sc06_ydna_tree",
+          "type": "pov_3d",
+          "duration": 15,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["pop", "whoosh"],
+          "transition_out": "whip_pan",
+          "keyword_highlights": ["CÔNG NGHỆ Y-DNA", "NHÁNH HUYẾT THỐNG", "TRÙNG KHỚP"],
+          "stat_popup": { "label": "ĐỘ CHÍNH XÁC Y-STR", "value": 99, "unit": "%" },
+          "hud": {
+            "clock": "2016 • PHÒNG XÉT NGHIỆM",
+            "location": "GIẢI MÃ PHẢ HỆ Y-DNA",
+            "warning_text": "KHOANH VÙNG GIA TỘC HỌ CAO"
+          },
+          "pov_narration": "Cảnh sát đối chiếu mẫu Y-DNA của một người chú họ phạm tội nhẹ và phát hiện trùng khớp nhánh huyết thống với hung thủ năm xưa.",
+          "dialogue": [
+            {
+              "speaker": "Người Dẫn Chuyện",
+              "side": "left",
+              "role": "host",
+              "voice": "Charon",
+              "emotion": "explain",
+              "text": "Cảnh sát đối chiếu mẫu Y-DNA của một người chú họ phạm tội nhẹ và phát hiện trùng khớp nhánh huyết thống với hung thủ năm xưa."
+            }
+          ],
+          "visual_prompt": "Clean modern flat editorial infographic illustration of glowing DNA double helix branching into a geometric family genealogy tree on deep navy background, teal and gold highlight lines, documentary explainer style, no text",
+          "sources": [
+            {
+              "claim": "Xét nghiệm nhiễm sắc thể Y (Y-STR) từ người họ hàng giúp thu hẹp nghi phạm về dòng họ Cao ở Bạch Ngân",
+              "reference": "Bộ Công an Trung Quốc & Tân Hoa Xã (2016)"
+            }
+          ]
+        },
+        {
+          "id": "sc07_arrest_shop",
+          "type": "pov_3d",
+          "duration": 15,
+          "mood": "tense",
+          "voice_style": "urgent_tense",
+          "sfx": ["pop", "clock_tick"],
+          "transition_out": "slide_up",
+          "keyword_highlights": ["26/08/2016", "TIỆM TẠP HÓA", "28 NĂM LẨN TRỐN"],
+          "stat_popup": { "label": "THỜI GIAN LẨN TRỐN", "value": 28, "unit": "NĂM" },
+          "hud": {
+            "clock": "26/08/2016 • BẠCH NGÂN",
+            "location": "TIỆM TẠP HÓA TRƯỜNG HỌC",
+            "warning_text": "CAO THỪA DŨNG BỊ BẮT"
+          },
+          "pov_narration": "Ngày 26 tháng 8 năm 2016, Cao Thừa Dũng bị bắt ngay tại tiệm tạp hóa gia đình trong trường học — ngay sát nơi từng gây án suốt 28 năm.",
+          "dialogue": [
+            {
+              "speaker": "Người Dẫn Chuyện",
+              "side": "left",
+              "role": "host",
+              "voice": "Charon",
+              "emotion": "warn",
+              "text": "Ngày 26 tháng 8 năm 2016, Cao Thừa Dũng bị bắt ngay tại tiệm tạp hóa gia đình trong trường học — ngay sát nơi từng gây án suốt 28 năm."
+            }
+          ],
+          "visual_prompt": "Small modest convenience grocery store inside a vocational school campus in Baiyin China, red and blue police light reflections glowing outside the glass storefront at dusk, flat editorial documentary illustration, no people",
+          "sources": [
+            {
+              "claim": "Cao Thừa Dũng bị bắt ngày 26/8/2016 tại tiệm tạp hóa gia đình ở một trường kỹ thuật tại Bạch Ngân",
+              "reference": "Tân Hoa Xã (26/08/2016)"
+            }
+          ]
+        },
+        {
+          "id": "sc08_dawn_verdict",
+          "type": "pov_3d",
+          "duration": 15,
+          "mood": "somber",
+          "voice_style": "somber_calm",
+          "sfx": ["pop"],
+          "transition_out": "fade",
+          "keyword_highlights": ["BẢN ÁN 2019", "BƯỚC NGOẶT Y-DNA", "SỰ THẬT"],
+          "hud": {
+            "clock": "2019 • KẾT THÚC HỒ SƠ",
+            "location": "NGUỒN: Tân Hoa Xã & Tòa án ND Trung cấp Bạch Ngân (2018)",
+            "warning_text": "28 NĂM KHÉP LẠI"
+          },
+          "pov_narration": "28 năm lẩn trốn kết thúc bằng bản án năm 2019. Theo bạn, nếu không có bước ngoặt Y-DNA năm 2016, vụ án này có bao giờ tìm ra sự thật?",
+          "dialogue": [
+            {
+              "speaker": "Người Dẫn Chuyện",
+              "side": "left",
+              "role": "host",
+              "voice": "Charon",
+              "emotion": "neutral",
+              "text": "28 năm lẩn trốn kết thúc bằng bản án năm 2019. Theo bạn, nếu không có bước ngoặt Y-DNA năm 2016, vụ án này có bao giờ tìm ra sự thật?"
+            }
+          ],
+          "visual_prompt": "Wide peaceful sunrise over Baiyin industrial city and distant Yellow River hills in Gansu China, warm golden-orange dawn light clearing morning mist, reflective documentary closing shot, flat editorial illustration, no people",
+          "sources": [
+            {
+              "claim": "Tòa án Nhân dân Trung cấp Bạch Ngân tuyên án năm 2018 và thi hành án tháng 1/2019",
+              "reference": "Tân Hoa Xã & Tòa án Nhân dân Trung cấp Bạch Ngân (2018)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
